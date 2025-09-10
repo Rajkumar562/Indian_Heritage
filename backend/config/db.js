@@ -1,17 +1,13 @@
-const { Pool } = require('pg');
-require('dotenv').config();
+import { PrismaClient } from '@prisma/client';
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+const prisma = new PrismaClient({
+  log: process.env.NODE_ENV === 'development' ? ['query', 'error'] : ['error'],
 });
 
-// Test connection
-pool.on('connect', () => {
-  console.log('Connected to PostgreSQL database');
+// Handle graceful shutdown
+process.on('beforeExit', async () => {
+  console.log('Disconnecting from database...');
+  await prisma.$disconnect();
 });
 
-pool.on('error', (err) => {
-  console.error('Database connection error:', err);
-});
-
-module.exports = { pool };
+module.exports = prisma;
